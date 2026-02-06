@@ -1,0 +1,142 @@
+<!--
+  MVC: View - 视图层，负责展示数据
+  这是 Rails MVC 架构中的视图部分，使用 ERB 模板引擎
+  控制器传递的数据通过 <%= @变量名 %> 的方式显示
+
+  Rails 最佳实践：
+  1. 使用 partial（局部视图）抽离可复用的组件
+  2. 将 JavaScript 代码抽离到独立的 .js 文件中
+  3. 保持视图文件简洁，只负责组装和展示
+-->
+<!-- 首页主容器 -->
+<div class="min-h-screen flex flex-col items-center justify-center bg-gray-50 px-4 py-8"
+     data-controller="fm-event">
+
+  <!-- 隐藏的音频播放器 -->
+  <audio
+    data-fm-event-target="audioPlayer"
+    preload="metadata"
+    class="hidden">
+  </audio>
+
+
+  <div class="flex flex-col items-center gap-12 max-w-md w-full">
+
+    <!--
+      使用 Rails partial 渲染唱片播放器组件
+      初始状态：传递空值，显示空唱片
+      歌曲数据将通过 JavaScript API 异步加载
+    -->
+    <%= render 'player/vinyl_player',
+        cover_image: "",
+        song_title: ""
+    %>
+
+
+    <%# 注释掉唱片组件2
+        <div>
+      <%= render "player/vinyl_cover",
+                 cover_image:  "https://im1.book.com.tw/image/getImage?i=https://www.books.com.tw/img/CN1/789/45/CN17894522.jpg&v=68f60f2fk&w=348&h=348",
+                 song_title: "",
+                 progress: 40,
+                 playing: true
+  </div>
+    %>
+
+
+    <!-- 歌曲信息显示区域 -->
+    <div class="text-center">
+      <h2 id="songTitle" class="text-2xl font-bold text-gray-800 mb-1" data-current-song-id="">加载中...</h2>
+      <p id="songArtist" class="text-gray-500">--</p>
+    </div>
+
+    <!-- 分享按钮 -->
+    <div class="flex flex-col items-center gap-3">
+      <button
+        id="shareBtn"
+        class="w-10 h-10 rounded-full bg-blue-500 hover:bg-blue-600 text-white flex items-center justify-center transition-all duration-300 hover:scale-110 active:scale-95 focus:outline-none focus:ring-2 focus:ring-blue-300"
+        aria-label="分享"
+        title="分享当前歌曲"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/>
+        </svg>
+      </button>
+
+      <!-- 分享链接显示区域（默认隐藏） -->
+      <div id="shareSection" class="hidden flex-col items-center gap-2 w-full">
+        <div class="flex items-center gap-2 w-full max-w-xs">
+          <input
+            type="text"
+            id="shareLinkInput"
+            readonly
+            class="flex-1 px-3 py-2 text-sm border border-gray-300 rounded-lg bg-gray-50 text-gray-700 focus:outline-none"
+          >
+          <button
+            id="copyBtn"
+            class="px-3 py-2 text-sm bg-gray-800 text-white rounded-lg hover:bg-gray-700 transition-colors"
+          >
+            复制
+          </button>
+        </div>
+        <p class="text-xs text-gray-500">链接有效期1天</p>
+      </div>
+    </div>
+
+    <!-- 播放控制按钮组 -->
+    <div class="flex items-center justify-center gap-6">
+      <!-- 上一首按钮 -->
+      <button
+        id="prevBtn"
+        class="w-12 h-12 rounded-full bg-gray-200 hover:bg-gray-300 text-gray-700 flex items-center justify-center transition-all duration-300 hover:scale-110 active:scale-95 focus:outline-none focus:ring-2 focus:ring-gray-400"
+        aria-label="上一首"
+      >
+        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+          <path d="M8.445 14.832A1 1 0 0010 14v-2.798l5.445 3.63A1 1 0 0017 14V6a1 1 0 00-1.555-.832L10 8.798V6a1 1 0 00-1.555-.832l-6 4a1 1 0 000 1.664l6 4z"/>
+        </svg>
+      </button>
+
+      <!-- 播放/暂停按钮 -->
+      <button
+        id="playBtn"
+        class="w-16 h-16 md:w-14 md:h-14 rounded-full bg-green-500 hover:bg-green-600 text-white flex items-center justify-center transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-110 active:scale-95 focus:outline-none focus:ring-4 focus:ring-green-300"
+        aria-label="播放/暂停"
+      >
+        <!-- 播放图标（暂停时显示） -->
+        <span id="playIcon" class="block text-2xl">▶</span>
+        <!-- 暂停图标（播放时显示） -->
+        <span id="pauseIcon" class="hidden text-2xl">⏸</span>
+      </button>
+
+      <!-- 下一首按钮 -->
+      <button
+        id="nextBtn"
+        class="w-12 h-12 rounded-full bg-gray-200 hover:bg-gray-300 text-gray-700 flex items-center justify-center transition-all duration-300 hover:scale-110 active:scale-95 focus:outline-none focus:ring-2 focus:ring-gray-400"
+        aria-label="下一首"
+      >
+        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+          <path d="M4.555 5.168A1 1 0 003 6v8a1 1 0 001.555.832L10 11.202V14a1 1 0 001.555.832l6-4a1 1 0 000-1.664l-6-4A1 1 0 0011 6v2.798l-5.445-3.63z"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!--
+  隐藏的音频播放器
+  这是HTML5原生音频元素，负责实际播放音频
+  preload="metadata": 只加载音频元数据（时长等）
+  不设置src，等用户点击后再设置
+-->
+<audio id="audioPlayer"
+       preload="metadata">
+</audio>
+
+<!--
+  引入播放器 JavaScript 控制器
+  Rails 7 使用 importmap，通过 ES6 import 语句加载 JavaScript 模块
+  使用 type="module" 启用 ES6 模块支持
+-->
+<script type="module">
+  import "player";
+</script>

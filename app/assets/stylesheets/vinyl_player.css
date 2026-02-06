@@ -1,0 +1,254 @@
+/*
+ * 唱片播放器组件样式
+ * 文件名: vinyl_player.css
+ * 作用: 定义唱片播放器的外观和动画效果
+ */
+
+/* ============================================
+   1. 播放器容器 - 整体布局
+   ============================================ */
+
+/*
+ * .vinyl-player-container
+ * 播放器最外层容器
+ * 使用 relative 定位，作为内部元素的定位参考点
+ */
+.vinyl-player-container {
+  position: relative;
+  width: 320px;
+  height: 320px;
+}
+
+/* 平板设备适配 */
+@media (max-width: 768px) {
+  .vinyl-player-container {
+    width: 280px;
+    height: 280px;
+  }
+}
+
+/* 手机设备适配 */
+@media (max-width: 640px) {
+  .vinyl-player-container {
+    width: 240px;
+    height: 240px;
+  }
+}
+
+/* ============================================
+   2. SVG 进度环 - 圆形进度条
+   ============================================ */
+
+/*
+ * .progress-ring-svg
+ * SVG 容器，覆盖整个播放器区域
+ * transform: rotate(-90deg) 让进度从顶部（12点方向）开始
+ */
+.progress-ring-svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+/*
+ * .progress-ring-bg
+ * 背景圆环 - 显示未播放的部分（灰色）
+ */
+.progress-ring-bg {
+  fill: none;
+  stroke: #e5e7eb;
+  stroke-width: 10;
+  opacity: 0.3;
+}
+
+/*
+ * .progress-ring-fill
+ * 进度圆环 - 显示已播放的部分（绿色）
+ */
+.progress-ring-fill {
+  fill: none;
+  stroke: #10b981;
+  stroke-width: 10;
+  stroke-linecap: round;
+  stroke-dasharray: 942.48;
+  stroke-dashoffset: 942.48;
+  transition: stroke-dashoffset 0.1s ease;
+}
+
+/* ============================================
+   3. 唱片封面容器（会旋转）
+   ============================================ */
+
+/*
+ * .vinyl-cover-wrapper
+ * 唱片封面容器，会随音乐旋转
+ * 绝对定位居中
+ */
+.vinyl-cover-wrapper {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  /* translate(-50%, -50%) 实现完美居中 */
+  transform: translate(-50%, -50%);
+  width: 280px;
+  height: 280px;
+  border-radius: 50%;
+  overflow: hidden;
+  background-color: #111827;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+}
+
+/* 平板设备适配 */
+@media (max-width: 768px) {
+  .vinyl-cover-wrapper {
+    width: 240px;
+    height: 240px;
+  }
+}
+
+/* 手机设备适配 */
+@media (max-width: 640px) {
+  .vinyl-cover-wrapper {
+    width: 200px;
+    height: 200px;
+  }
+}
+
+/*
+ * .vinyl-cover-image
+ * 封面图片，圆形显示
+ */
+.vinyl-cover-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  user-select: none;
+  pointer-events: none;
+}
+
+/*
+ * .vinyl-cover-empty
+ * 空唱片状态
+ */
+.vinyl-cover-empty {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, #d1d5db 0%, #9ca3af 100%);
+  border-radius: 50%;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* ============================================
+   4. 暂停遮罩层（不随唱片旋转）
+   ============================================ */
+
+/*
+ * .pause-overlay
+ * 遮罩层，与唱片封面同级但独立
+ * 暂停时显示毛玻璃效果 + 播放按钮
+ * 不会随唱片一起旋转
+ */
+.pause-overlay {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  /* 与唱片封面相同的居中方式 */
+  transform: translate(-50%, -50%);
+  /* 与唱片封面相同的尺寸 */
+  width: 280px;
+  height: 280px;
+  border-radius: 50%;
+  overflow: hidden;
+  /* 毛玻璃效果 */
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(4px);
+  /* 半透明深色背景 */
+  background-color: rgba(0, 0, 0, 0.3);
+  z-index: 20;
+  pointer-events: none;
+  /* Flexbox 居中按钮 */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* 默认隐藏（播放时） */
+  opacity: 0;
+  /* 透明度过渡动画 */
+  transition: opacity 0.3s ease;
+}
+
+/* 平板设备适配 */
+@media (max-width: 768px) {
+  .pause-overlay {
+    width: 240px;
+    height: 240px;
+  }
+}
+
+/* 手机设备适配 */
+@media (max-width: 640px) {
+  .pause-overlay {
+    width: 200px;
+    height: 200px;
+  }
+}
+
+/*
+ * .pause-overlay.visible
+ * 暂停时显示遮罩层
+ */
+.pause-overlay.visible {
+  opacity: 1;
+}
+
+/* ============================================
+   5. 播放按钮
+   ============================================ */
+
+/*
+ * .play-button
+ * 白色播放按钮
+ */
+.play-button {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+  pointer-events: none;
+}
+
+/*
+ * .play-button-icon
+ * 白色三角形播放图标
+ */
+.play-button-icon {
+  width: 40px;
+  height: 40px;
+  fill: white;
+  margin-left: 4px;
+}
+
+/* ============================================
+   6. 音频元素
+   ============================================ */
+
+.vinyl-audio {
+  display: none;
+}
+
+/* ============================================
+   7. 工具类
+   ============================================ */
+
+.hidden {
+  display: none !important;
+}

@@ -1,0 +1,122 @@
+<%# 在视图文件顶部添加 %>
+<% player_id = local_assigns[:player_id] || "vinyl-player-#{SecureRandom.hex(4)}" %>
+
+<!--
+  Rails Partial: 唱片播放器组件
+  文件名以 _ 开头表示这是一个 partial（局部视图）
+  使用方式：render 'player/vinyl_player', cover_image: @cover_image, song_title: @song_title
+
+  这个 partial 封装了唱片封面、进度环和遮罩层的所有 HTML 结构
+  符合 Rails 的 DRY（Don't Repeat Yourself）原则和组件化思想
+-->
+<div   id="<%= player_id %>"
+       class="relative w-[320px] h-[320px] md:w-[280px] md:h-[280px] sm:w-[240px] sm:h-[240px]"
+>
+
+  <!--
+    SVG 进度环 - 显示播放进度
+    使用 SVG 的 circle 元素绘制圆形进度条
+    transform -rotate-90: 将 SVG 旋转 -90 度，让进度从顶部（12点方向）开始
+  -->
+  <svg class="absolute inset-0 w-full h-full transform -rotate-90" viewBox="0 0 320 320">
+    <!--
+      背景圆环 - 显示未播放的部分
+      cx, cy: 圆心坐标（160, 160 是 320/2）
+      r: 半径 150（留出空间给进度环的宽度）
+      stroke: 描边颜色（浅灰色）
+      stroke-width: 描边宽度（进度环的粗细）
+    -->
+    <circle
+      cx="160"
+      cy="160"
+      r="150"
+      fill="none"
+      stroke="#e5e7eb"
+      stroke-width="10"
+      class="opacity-30"
+    />
+    <!--
+      进度圆环 - 显示已播放的部分（绿色）
+      stroke-dasharray: 设置虚线模式，值为圆周长（2 * π * 半径）
+      stroke-dashoffset: 控制虚线的偏移，用于显示进度
+      当 offset = 周长时，进度为 0%
+      当 offset = 0 时，进度为 100%
+    -->
+    <circle
+      id="progressCircle"
+      cx="160"
+      cy="160"
+      r="150"
+      fill="none"
+      stroke="#10b981"
+      stroke-width="10"
+      stroke-linecap="round"
+      stroke-dasharray="942.48"
+      stroke-dashoffset="942.48"
+      class="transition-all duration-100"
+    />
+  </svg>
+
+  <!--
+    唱片封面容器
+    使用绝对定位，居中显示在进度环内部
+    尺寸比外层容器小，留出空间给进度环
+  -->
+  <div
+    id="vinylCover"
+    class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[280px] h-[280px] md:w-[240px] md:h-[240px] sm:w-[200px] sm:h-[200px] rounded-full overflow-hidden bg-gray-900 shadow-2xl cursor-pointer"
+    data-playing="false"
+    style="transform: translate(-50%, -50%) rotate(0deg);"
+  >
+    <!--
+      封面图片
+      根据播放状态动态添加/移除模糊效果
+      播放时：不模糊（清晰显示）
+      暂停时：模糊（blur-sm）
+
+      使用局部变量 cover_image 和 song_title（从主视图传递）
+      如果 cover_image 为空，显示默认的灰色背景（空唱片状态）
+    -->
+    <% if cover_image.present? %>
+      <img
+        id="coverImage"
+        src="<%= cover_image %>"
+        alt="<%= song_title %>"
+        class="w-full h-full object-cover rounded-full select-none pointer-events-none transition-all duration-300"
+      >
+    <% else %>
+      <!-- 空唱片状态：显示灰色背景 -->
+      <div
+        id="coverImage"
+        class="w-full h-full bg-gray-300 rounded-full select-none pointer-events-none"
+      ></div>
+    <% end %>
+
+    <!--
+      遮罩层（仅在暂停时显示）
+      使用半透明白色背景和轻微毛玻璃效果（backdrop-blur）
+      播放时隐藏（opacity: 0），暂停时显示（opacity: 1）
+
+      重要：确保遮罩层完全匹配唱片封面的圆形边缘
+      - 使用 top-0 left-0 w-full h-full 完全覆盖父容器
+      - 使用 rounded-full 确保圆形边缘
+      - 使用 overflow-hidden 裁剪超出圆形的部分
+      - 父容器已有 overflow-hidden，确保遮罩层边缘完全光滑
+    -->
+    <div
+      id="pauseOverlay"
+      class="absolute top-0 left-0 w-full h-full rounded-full overflow-hidden bg-white/10 backdrop-blur-[2px] z-20 pointer-events-none transition-opacity duration-300"
+    >
+    </div>
+  </div>
+
+
+  <%# 添加音频元素（如果不存在的话） %>
+  <audio
+    id="<%= player_id %>-audio"
+    data-vinyl-player-target="audio"
+    preload="metadata"
+  ></audio>
+
+</div>
+

@@ -1,0 +1,88 @@
+<%
+  # 局部变量说明：
+  #   player_id          - 可选，播放器唯一标识（用于生成唯一ID）
+  #   cover_image        - 封面图片URL（歌曲封面图）
+  #   song_title         - 歌曲标题（用于alt属性）
+  #   show_play_button   - 可选，是否在遮罩层显示播放按钮（分享页面用）
+  #   audio_src          - 可选，音频文件地址
+
+  # 设置默认值
+  player_id = local_assigns[:player_id] || "vinyl-player-#{SecureRandom.hex(4)}"
+  show_button = local_assigns.fetch(:show_play_button, false)
+  audio_src = local_assigns[:audio_src]
+%>
+
+<!--
+  ============================================
+  唱片播放器组件 (Vinyl Player Component)
+  ============================================
+
+  这是一个可复用的唱片播放器UI组件，包含：
+  1. SVG 圆形进度环 - 显示播放进度
+  2. 唱片封面图片 - 显示歌曲封面（可旋转）
+  3. 暂停遮罩层 - 暂停时显示毛玻璃效果+播放按钮（不旋转）
+  4. 音频元素 - 实际播放音频（可选）
+
+  使用方式：
+
+<%#= render 'player/vinyl_player',
+           cover_image: @song.cover_image,
+           song_title: @song.title
+%>
+-->
+
+
+<!-- 播放器最外层容器 -->
+<div id="<%= player_id %>" class="vinyl-player-container">
+
+  <!-- ==========================================
+       SVG 进度环
+       ========================================== -->
+  <svg class="progress-ring-svg" viewBox="0 0 320 320">
+    <circle cx="160" cy="160" r="150" class="progress-ring-bg"/>
+    <circle id="progressCircle" data-vinyl-player-target="progressCircle"
+            cx="160" cy="160" r="150" class="progress-ring-fill"/>
+  </svg>
+
+  <!-- ==========================================
+       唱片封面容器（可旋转）
+       ========================================== -->
+  <div id="vinylCover" class="vinyl-cover-wrapper"
+       data-vinyl-player-target="vinylCover"
+       data-fm-event-target="vinylCover"
+       data-playing="false">
+    <% if cover_image.present? %>
+      <img id="coverImage" src="<%= cover_image %>" alt="<%= song_title %>"
+           class="vinyl-cover-image" data-vinyl-player-target="coverImage">
+    <% else %>
+      <div id="coverImage" class="vinyl-cover-empty"
+           data-vinyl-player-target="coverImage"></div>
+    <% end %>
+  </div>
+
+  <!-- ==========================================
+       暂停遮罩层（不随唱片旋转）
+       仅在暂停时显示
+       ========================================== -->
+  <% if show_button %>
+    <div id="pauseOverlay" class="pause-overlay"
+         data-vinyl-player-target="pauseOverlay">
+      <!-- 播放按钮 - 暂停时显示 -->
+      <div class="play-button" data-vinyl-player-target="playButton">
+        <svg class="play-button-icon" viewBox="0 0 24 24" fill="white">
+          <path d="M8 5v14l11-7z"/>
+        </svg>
+      </div>
+    </div>
+  <% end %>
+
+  <!-- ==========================================
+       音频元素（可选）
+       ========================================== -->
+  <% if audio_src.present? || local_assigns[:include_audio] %>
+    <audio id="<%= player_id %>-audio" src="<%= audio_src %>"
+           preload="metadata" class="vinyl-audio"
+           data-vinyl-player-target="audio"></audio>
+  <% end %>
+
+</div>

@@ -1,0 +1,79 @@
+
+<%
+  # 参数接收和默认值处理
+  cover_image = local_assigns[:cover_image]
+  song_title = local_assigns[:song_title] || "未知歌曲"
+  progress = local_assigns[:progress] || 0
+  playing = local_assigns[:playing] || false
+
+  # 计算进度环偏移量
+  circumference = 942.48
+  stroke_offset = circumference * (1 - progress / 100.0)
+
+  # 计算旋转角度
+  rotation_angle = (progress / 100) * 360
+%>
+
+<!-- 主容器 -->
+<div class="relative w-[240px] h-[240px] sm:w-[280px] sm:h-[280px] md:w-[320px] md:h-[320px]">
+
+  <!-- SVG 进度环 -->
+  <svg class="absolute inset-0 w-full h-full transform -rotate-90"
+       viewBox="0 0 320 320">
+    <!-- 背景环 -->
+    <circle cx="160"
+            cy="160"
+            r="150"
+            fill="none"
+            stroke="#e5e7eb"
+            stroke-width="10"
+            class="opacity-30"/>
+    <!-- 进度环 -->
+    <circle cx="160"
+            cy="160"
+            r="150"
+            fill="none"
+            stroke="#10b981"
+            stroke-width="10"
+            stroke-linecap="round"
+            stroke-dasharray="<%= circumference %>"
+            stroke-dashoffset="<%= stroke_offset %>"
+            class="transition-all duration-100"/>
+  </svg>
+
+  <!-- 唱片封面容器 -->
+  <div
+    class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[200px] h-[200px] sm:w-[240px] sm:h-[240px] md:w-[280px] md:h-[280px] rounded-full overflow-hidden bg-gray-900 shadow-2xl cursor-pointer"
+    data-playing="<%= playing %>"
+    style="transform: translate(-50%, -50%) rotate(<%= rotation_angle %>deg);"
+  >
+
+    <!-- 封面图片 -->
+    <% if cover_image.present? %>
+      <img
+        src="<%= cover_image %>"
+        alt="<%= song_title %>"
+        class="w-full h-full object-cover rounded-full select-none pointer-events-none transition-all duration-300 <%= playing ? '' : 'blur-sm' %>"
+      >
+    <% else %>
+      <!-- 空状态 -->
+      <div class="w-full h-full bg-gradient-to-br from-gray-800 to-gray-900 rounded-full select-none pointer-events-none flex items-center justify-center">
+        <svg class="w-12 h-12 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"/>
+        </svg>
+      </div>
+    <% end %>
+
+    <!-- 暂停状态遮罩层 -->
+    <div
+      class="absolute top-0 left-0 w-full h-full rounded-full overflow-hidden bg-white/10 backdrop-blur-[2px] z-20 pointer-events-none transition-opacity duration-300 <%= playing ? 'opacity-0' : 'opacity-100' %>"
+    >
+      <!-- 播放图标 -->
+      <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
+        <svg class="w-12 h-12 text-white opacity-80" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M8 5v14l11-7z"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+</div>

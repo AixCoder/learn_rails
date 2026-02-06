@@ -1,0 +1,186 @@
+
+/* 引入字体变量 (假设这些字体已经在全局加载，如 index.html 中所示) */
+:root {
+    --banner-font-serif: "Cormorant Garamond", serif;
+    --banner-font-sans: "Montserrat", sans-serif;
+    --banner-bg: #292524;        /* Stone 800 */
+    --banner-text-main: #f5f5f4; /* Stone 100 */
+    --banner-text-sub: #a8a29e;  /* Stone 400 */
+    --banner-accent: #DC4C3E;    /* Peter Cat Red */
+    --banner-btn-bg: #f5f5f4;    /* Stone 100 */
+    --banner-btn-hover: #ffffff;
+    --banner-btn-text: #1c1917;  /* Stone 900 */
+}
+
+/* === 1. 容器 (Container) === */
+.app-banner {
+    /*position: relative;*/
+    position: fixed;
+    /*贴近底部*/
+    top: 0;
+    /*横向铺满*/
+    left: 0;
+    right: 0;
+    width: 100%;
+
+    background-color: var(--banner-bg);
+
+    /*border-radius: 0.75rem; !* 12px *!*/
+    /*直角更自然*/
+    border-radius: 0;
+    padding: 1rem;
+    margin: 0 0;
+
+    /* Flex 布局 */
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+
+    /* 视觉装饰 */
+    /*box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.2);*/
+    box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.2);
+
+    overflow: hidden;
+    text-decoration: none; /* 防止作为链接时的下划线 */
+
+}
+
+/* === 2. 背景噪点 (Noise Texture) === */
+.banner-noise {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.1;
+    pointer-events: none;
+    z-index: 0;
+    /* 使用 SVG Data URI 生成噪点 */
+    background-image: url('data:image/svg+xml,%3Csvg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"%3E%3Cfilter id="noiseFilter"%3E%3CfeTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch"/%3E%3C/filter%3E%3Crect width="100%25" height="100%25" filter="url(%23noiseFilter)"/%3E%3C/svg%3E');
+}
+
+/* === 3. 左侧内容区 (Left Content) === */
+.banner-content {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    position: relative;
+    z-index: 10;
+}
+
+/* 图标盒子 */
+.banner-icon-box {
+    width: 3rem;  /* 48px */
+    height: 3rem; /* 48px */
+    background-color: var(--banner-accent);
+    border-radius: 0.5rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    transition: transform 0.5s ease;
+}
+
+/* 悬停整个 Banner 时，图标放大 */
+.app-banner:hover .banner-icon-box {
+    transform: scale(1.05);
+}
+
+.banner-icon-text {
+    font-family: var(--banner-font-serif);
+    font-size: 1.5rem;
+    color: #fff;
+    font-weight: 700;
+    font-style: italic;
+    line-height: 1;
+}
+
+/* 文本信息 */
+.banner-text-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.banner-slogan {
+    font-family: var(--banner-font-serif);
+    font-size: 1.125rem; /* 18px */
+    color: var(--banner-text-main);
+    letter-spacing: 0.025em;
+    line-height: 1.2;
+}
+
+.banner-subtext {
+    font-family: var(--banner-font-sans);
+    font-size: 0.625rem; /* 10px */
+    color: var(--banner-text-sub);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-top: 0.125rem;
+}
+
+/* === 4. 右侧按钮 (CTA Button) === */
+.banner-btn {
+    position: relative;
+    z-index: 10;
+    background-color: var(--banner-btn-bg);
+    color: var(--banner-btn-text);
+
+    padding: 0.625rem 1.25rem;
+    border-radius: 9999px; /* Pill shape */
+    border: none;
+
+    font-family: var(--banner-font-sans);
+    font-size: 0.75rem; /* 12px */
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    transition: all 0.3s ease;
+}
+
+.banner-btn:hover {
+    background-color: var(--banner-btn-hover);
+    transform: translateY(-1px);
+}
+
+.banner-btn:active {
+    transform: scale(0.95);
+}
+
+/* 箭头图标动画 */
+.banner-btn svg {
+    width: 0.75rem;
+    height: 0.75rem;
+    transition: transform 0.3s ease;
+}
+
+.banner-btn:hover svg {
+    transform: translateX(2px);
+}
+
+/* === 5. 移动端适配 (Responsive) === */
+@media (max-width: 480px) {
+    .banner-slogan {
+        font-size: 1rem;
+    }
+    .banner-subtext {
+        font-size: 0.55rem;
+    }
+    .banner-btn {
+        padding: 0.5rem 1rem;
+        font-size: 0.65rem;
+    }
+}
